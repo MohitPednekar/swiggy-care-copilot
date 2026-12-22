@@ -17,19 +17,26 @@ from sklearn.metrics import (
 )
 from torch.utils.data import DataLoader, TensorDataset
 
-# Reproducibility
+
+# ---------------- REPRODUCIBILITY ----------------
+
 SEED = 42
+
 random.seed(SEED)
 np.random.seed(SEED)
 torch.manual_seed(SEED)
 
 DEVICE = torch.device("cpu")
+
 EPOCHS = 100
 BATCH_SIZE = 32
 LEARNING_RATE = 0.001
 
 
+# ---------------- MLP MODEL ----------------
+
 class TicketMLP(nn.Module):
+
     def __init__(self, input_size, num_classes):
         super().__init__()
 
@@ -49,7 +56,10 @@ class TicketMLP(nn.Module):
         return self.network(x)
 
 
+# ---------------- MAIN TRAINING FUNCTION ----------------
+
 def main():
+
     print("Loading ticket dataset...")
 
     df = pd.read_csv("data/processed/tickets_clean.csv")
@@ -74,6 +84,8 @@ def main():
 
     print("Embedding shape:", embeddings.shape)
 
+    # ---------------- TRAIN-TEST SPLIT ----------------
+
     X_train, X_test, y_train, y_test = train_test_split(
         embeddings,
         labels,
@@ -96,6 +108,8 @@ def main():
         shuffle=True
     )
 
+    # ---------------- INITIALIZE MODEL ----------------
+
     model = TicketMLP(
         input_size=384,
         num_classes=len(encoder.classes_)
@@ -109,13 +123,19 @@ def main():
         weight_decay=1e-4
     )
 
+    # ---------------- TRAINING ----------------
+
     print("\nTraining neural network...")
 
+    loss_history = []
+
     for epoch in range(EPOCHS):
+
         model.train()
-        total_loss = 0
+        total_loss = 0.0
 
         for batch_X, batch_y in train_loader:
+
             batch_X = batch_X.to(DEVICE)
             batch_y = batch_y.to(DEVICE)
 
@@ -129,18 +149,41 @@ def main():
 
             total_loss += loss.item()
 
+        average_loss = total_loss / len(train_loader)
+
+        loss_history.append({
+            "epoch": epoch + 1,
+            "training_loss": average_loss
+        })
+
         if (epoch + 1) % 10 == 0:
-            average_loss = total_loss / len(train_loader)
+
             print(
                 f"Epoch [{epoch + 1}/{EPOCHS}] "
                 f"Loss: {average_loss:.4f}"
             )
+
+    # ---------------- SAVE TRAINING LOSS ----------------
+
+    os.makedirs("docs", exist_ok=True)
+
+    loss_df = pd.DataFrame(loss_history)
+
+    loss_df.to_csv(
+        "docs/mlp_training_loss.csv",
+        index=False
+    )
+
+    print("\nSaved training history: docs/mlp_training_loss.csv")
+
+    # ---------------- EVALUATION ----------------
 
     print("\nEvaluating neural network...")
 
     model.eval()
 
     with torch.no_grad():
+
         logits = model(X_test)
         predictions = torch.argmax(logits, dim=1)
 
@@ -149,13 +192,18 @@ def main():
 
     print("\n========== MLP RESULTS ==========")
 
-    print("Accuracy:", round(accuracy_score(y_true, y_pred), 4))
+    print(
+        "Accuracy:",
+        round(accuracy_score(y_true, y_pred), 4)
+    )
+
     print(
         "Macro F1:",
         round(f1_score(y_true, y_pred, average="macro"), 4)
     )
 
     print("\nClassification Report:")
+
     print(
         classification_report(
             y_true,
@@ -167,7 +215,15 @@ def main():
     )
 
     print("\nConfusion Matrix:")
-    print(confusion_matrix(y_true, y_pred))
+
+    print(
+        confusion_matrix(
+            y_true,
+            y_pred
+        )
+    )
+
+    # ---------------- SAVE MODEL CHECKPOINT ----------------
 
     os.makedirs("models", exist_ok=True)
 
@@ -177,12 +233,17 @@ def main():
             "input_size": 384,
             "num_classes": len(encoder.classes_),
             "classes": encoder.classes_.tolist(),
-            "seed": SEED
+            "seed": SEED,
+            "epochs": EPOCHS,
+            "batch_size": BATCH_SIZE,
+            "learning_rate": LEARNING_RATE,
+            "loss_history": loss_history
         },
         "models/ticket_mlp_v1.pt"
     )
 
-    print("\nSaved: models/ticket_mlp_v1.pt")
+    print("\nSaved model: models/ticket_mlp_v1.pt")
+    print("Training completed successfully.")
 
 
 if __name__ == "__main__":
