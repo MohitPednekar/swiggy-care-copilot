@@ -330,3 +330,7 @@ See `docs/responsible_ai_checklist.md` for the complete checklist.
 ## 12. Disclaimer
 
 This is an educational prototype developed for the Masai AIML capstone project. It uses synthetic data and a deterministic mock response generator rather than a live Swiggy production system or paid external LLM API.
+
+## 13. Final Validation Report
+
+See [Final Project Validation](docs/final_validation.md) for API tests, agent tool validation, conversational memory checks, RAG evaluation, dependency validation, and known limitations.
