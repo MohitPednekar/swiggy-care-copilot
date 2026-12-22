@@ -25,3 +25,5 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.log
+
+data/processed/benchmark_predictions.csv
