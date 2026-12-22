@@ -109,8 +109,8 @@ python src/evaluate_rag.py
 ### Part E — Intelligent Agent and Memory
 
 ```powershell
-python src/test_agent_tools.py
-python src/test_full_conversation.py
+python -m src.test_agent_tools
+python -m src.test_full_conversation
 ```
 
 ### Part F — API, Testing and Benchmarking
@@ -259,4 +259,74 @@ The MiniLM-based MLP performed better on the evaluated test split.
 - In-scope evaluation: 12/12 passed
 - Out-of-scope refusal evaluation: 3/3 passed
 
-These results represent a small evaluation set and should
+These results represent a small evaluation set and should not be interpreted as guaranteed real-world performance.
+
+### API and Performance
+
+- API endpoints: `/health`, `/predict-risk`, `/triage`, `/ask`
+- Automated API tests: 7/7 passed.
+- Average individual prediction time: 0.003949 seconds.
+- Batch records processed: 4,000.
+- Total batch prediction time: 0.041361 seconds.
+
+Benchmark timings are local measurements and exclude network overhead.
+
+## 8. Model Card
+
+The refund-risk model uses Logistic Regression trained on engineered order and customer features.
+
+**Intended use:**
+- Support refund-risk assessment.
+- Help prioritize customer-support review.
+- Provide decision-support information.
+
+**Limitations:**
+- The dataset is synthetic.
+- The model may not generalize to real operational data.
+- Precision is relatively low, so predictions should not independently determine refund decisions.
+- Model outputs are probabilities, not proof of customer intent.
+
+See `docs/model_card.md` for the detailed model card.
+
+## 9. Monitoring and Retraining
+
+The project documents a monitoring strategy covering:
+
+- Prediction distribution and class balance.
+- Data quality and missing values.
+- Feature drift and population stability.
+- Model performance and classification metrics.
+- Fairness across city tiers.
+- Retraining and rollback considerations.
+
+See `docs/monitoring.md`.
+
+Monitoring recommendations are documented; continuous production monitoring is not currently implemented.
+
+## 10. Versioning
+
+The project uses Git for source-code version control.
+
+- Main development branch: `main`
+- Model artifacts are versioned separately.
+- The refund-risk model registry is documented in `docs/model_registry.md`.
+- Meaningful changes are recorded through descriptive Git commits.
+
+## 11. Responsible AI Checklist
+
+The project considers:
+
+- Fairness and subgroup performance.
+- Transparency and explainability.
+- Data privacy and minimization.
+- Human oversight for refund decisions.
+- Model limitations and uncertainty.
+- Reliability and monitoring.
+
+The system is intended as a customer-support decision-support prototype, not a fully autonomous refund approval or rejection system.
+
+See `docs/responsible_ai_checklist.md` for the complete checklist.
+
+## 12. Disclaimer
+
+This is an educational prototype developed for the Masai AIML capstone project. It uses synthetic data and a deterministic mock response generator rather than a live Swiggy production system or paid external LLM API.
