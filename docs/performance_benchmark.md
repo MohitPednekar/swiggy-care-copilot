@@ -18,10 +18,10 @@ Evaluate the execution speed of the Swiggy Care Copilot refund-risk prediction m
 | Metric | Result |
 |---|---:|
 | Individual predictions tested | 100 |
-| Average individual prediction time | 0.003949 seconds |
+| Average individual prediction time: 0.003786 seconds |
 | Batch records processed | 4,000 |
-| Total batch prediction time | 0.041361 seconds |
-| Average batch time per order | 0.00001034 seconds |
+| Total batch prediction time: 0.035619 seconds |
+| Average batch time per order: 0.00000890 seconds |
 
 ## 4. Analysis
 
