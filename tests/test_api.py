@@ -39,6 +39,7 @@ class TestSwiggyCareAPI(unittest.TestCase):
 
     def test_health(self):
         response = self.client.get("/health")
+
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "healthy")
 
@@ -92,7 +93,7 @@ class TestSwiggyCareAPI(unittest.TestCase):
         )
 
         self.assertEqual(first.status_code, 200)
-        self.assertIn("₹100", first.json()["answer"])
+        self.assertIn("INR 100", first.json()["answer"])
 
         second = self.client.post(
             "/ask",
@@ -103,7 +104,7 @@ class TestSwiggyCareAPI(unittest.TestCase):
         )
 
         self.assertEqual(second.status_code, 200)
-        self.assertIn("₹100", second.json()["answer"])
+        self.assertIn("INR 100", second.json()["answer"])
         self.assertEqual(
             second.json()["session_id"],
             session_id
