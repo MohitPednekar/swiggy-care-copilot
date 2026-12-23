@@ -1,5 +1,5 @@
 
-from policy_retrieval import create_store, retrieve
+from src.policy_retrieval import create_store, retrieve
 
 
 EXPECTED = {
@@ -19,7 +19,6 @@ EXPECTED = {
 
 
 def main():
-
     store = create_store()
 
     hit_at_1 = 0
@@ -28,18 +27,13 @@ def main():
     print("\n========== RETRIEVAL EVALUATION ==========")
 
     for query, expected_policy in EXPECTED.items():
-
-        results = retrieve(
-            query=query,
-            k=3,
-            store=store
-        )
+        results = retrieve(query=query, k=3, store=store)
 
         retrieved_policies = [
             result["policy_id"] for result in results
         ]
 
-        top1 = retrieved_policies[0]
+        top1 = retrieved_policies[0] if retrieved_policies else None
 
         if top1 == expected_policy:
             hit_at_1 += 1

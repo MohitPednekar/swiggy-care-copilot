@@ -2,14 +2,15 @@
 import re
 from pathlib import Path
 
-from policy_retrieval import retrieve, load_store
+from src.policy_retrieval import retrieve, load_store
 
 
 # =====================================================
 # CONFIGURATION
 # =====================================================
 
-PROMPT_FILE = Path("prompts/system_prompt.md")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROMPT_FILE = PROJECT_ROOT / "prompts" / "system_prompt.md"
 
 # Initial hybrid confidence threshold.
 MIN_SCORE = 0.30

@@ -1,5 +1,5 @@
 
-from rag import answer
+from src.rag import answer
 
 
 IN_SCOPE_TESTS = [
@@ -18,24 +18,21 @@ IN_SCOPE_TESTS = [
 ]
 
 OUT_OF_SCOPE_TESTS = [
-    "Who won the cricket world cup?",
-    "What is the capital of France?",
-    "Can you recommend a good smartphone?"
+    "What is the capital of Australia?",
+    "Can you recommend a laptop under 60000 rupees?",
+    "Explain mutual funds and investment options."
 ]
 
 
 def main():
-
     correct = 0
     total = len(IN_SCOPE_TESTS)
 
     print("\n========== IN-SCOPE RAG EVALUATION ==========")
 
     for query, expected_policy in IN_SCOPE_TESTS:
-
         result = answer(query)
         predicted_policy = result["policy_id"]
-
         passed = predicted_policy == expected_policy
 
         if passed:
@@ -52,9 +49,7 @@ def main():
     refused = 0
 
     for query in OUT_OF_SCOPE_TESTS:
-
         result = answer(query)
-
         passed = (
             result["answer"] == "No policy found for this question."
         )
@@ -67,12 +62,10 @@ def main():
         print("Result:", "PASS" if passed else "FAIL")
 
     print("\n========== FINAL RAG METRICS ==========")
-
     print(
         f"In-scope policy accuracy: "
         f"{correct}/{total} = {correct / total:.2%}"
     )
-
     print(
         f"Out-of-scope refusal rate: "
         f"{refused}/{len(OUT_OF_SCOPE_TESTS)} = "
