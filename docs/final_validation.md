@@ -90,7 +90,47 @@ Result:
 
 The requirements file was also converted to UTF-8 encoding.
 
-## 7. Known Limitations
+## 7. Final Code and Performance Validation
+
+### 7.1 Python Compilation
+
+Executed:
+
+```powershell
+python -m compileall -q src tests app.py
+```
+
+**Result:** Successful. No Python compilation errors were reported.
+
+### 7.2 API Regression Testing
+
+Executed:
+
+```powershell
+python -m unittest tests.test_api -v
+```
+
+**Result:** 7/7 tests passed in 1.754 seconds.
+
+### 7.3 Performance Benchmark
+
+Executed:
+
+```powershell
+python -m src.benchmark
+```
+
+| Metric | Result |
+|---|---:|
+| Individual predictions tested | 100 |
+| Average individual prediction time | 0.003786 seconds |
+| Batch records processed | 4,000 |
+| Total batch prediction time | 0.035619 seconds |
+| Average batch time per order | 0.00000890 seconds |
+
+These measurements were obtained on a local Windows laptop and do not represent production load-testing results.
+
+## 8. Known Limitations
 
 - The project uses synthetic order and customer data.
 - The RAG response generator uses deterministic mock responses rather than a live LLM.
@@ -99,7 +139,7 @@ The requirements file was also converted to UTF-8 encoding.
 - Evaluation datasets are limited in size.
 - Production deployment, continuous monitoring and real-world model validation remain future work.
 
-## 8. Final Assessment
+## 9. Final Assessment
 
 The core components of Swiggy Care Copilot were successfully executed and validated in the local development environment.
 
