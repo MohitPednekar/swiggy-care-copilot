@@ -43,7 +43,7 @@ The project follows a modular architecture:
 Clone the repository:
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/MohitPednekar/swiggy-care-copilot.git
 cd swiggy-care-copilot
 ```
 

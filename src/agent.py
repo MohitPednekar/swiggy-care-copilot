@@ -48,18 +48,24 @@ def run_agent(message, session=None, memory=None):
     order_id = order_match.group(0) if order_match else None
 
     if order_id and not re.fullmatch(r"ORD\d{6}", order_id):
-        answer = "That order ID has an invalid format. Please provide an ID like ORD000266."
+        answer = (
+            "That order ID has an invalid format. "
+            "Please provide an ID like ORD000266."
+        )
+
         trace.append({
             "step": "Reason",
             "thought": "The order ID is malformed. Do not call any tools.",
             "action": "none",
             "action_input": {"order_id": order_id}
         })
+
         trace.append({
             "step": "Respond",
             "thought": "Explain the input validation issue.",
             "observation": answer
         })
+
         memory.add_turn("assistant", answer)
 
         return {
@@ -78,6 +84,51 @@ def run_agent(message, session=None, memory=None):
         or memory.get("last_order_id")
     )
 
+    # ---------- GREETING ----------
+
+    greetings = (
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening"
+    )
+
+    normalized_message = re.sub(
+        r"[^\w\s]", "", lower
+    ).strip()
+
+    if (
+        normalized_message in greetings
+        or (
+            any(
+                normalized_message.startswith(g + " ")
+                for g in greetings
+            )
+            and len(normalized_message.split()) <= 5
+        )
+    ):
+        answer = (
+            "Hello! Welcome to Swiggy Care. "
+            "How can I help you with your order today?"
+        )
+
+        trace.append({
+            "step": "Respond",
+            "thought": "Recognize a greeting without calling an unrelated tool.",
+            "observation": answer
+        })
+
+        memory.add_turn("assistant", answer)
+
+        return {
+            "answer": answer,
+            "trace": trace,
+            "session": session,
+            "memory_context": context
+        }
+
     # ---------- REASON ----------
 
     memory_question = any(phrase in lower for phrase in [
@@ -93,18 +144,25 @@ def run_agent(message, session=None, memory=None):
         action = "memory_recall"
 
     elif any(word in lower for word in [
-        "compensation", "compensate", "wallet credit",
-        "late", "delay"
+        "compensation",
+        "compensate",
+        "wallet credit",
+        "late",
+        "delay"
     ]):
         action = "check_delay_compensation"
 
     elif any(word in lower for word in [
-        "refund risk", "risk prediction", "risk score"
+        "refund risk",
+        "risk prediction",
+        "risk score"
     ]):
         action = "predict_refund_risk"
 
     elif any(word in lower for word in [
-        "order status", "order details", "my order"
+        "order status",
+        "order details",
+        "my order"
     ]):
         action = "get_order_details"
 
@@ -143,7 +201,6 @@ def run_agent(message, session=None, memory=None):
         observation = get_order_details(active_order_id)
 
     elif action == "check_delay_compensation":
-        # Look up the order once. Apply P01 to the returned facts.
         details = get_order_details(active_order_id)
 
         if "error" in details:
@@ -186,7 +243,9 @@ def run_agent(message, session=None, memory=None):
         name = facts.get("name", "not provided")
         previous_order = facts.get("last_order_id", "not found")
 
-        if "name" in lower and ("order" in lower or "complain" in lower):
+        if "name" in lower and (
+            "order" in lower or "complain" in lower
+        ):
             answer = (
                 f"Your name is {name}, and the order you complained "
                 f"about was {previous_order}."
@@ -204,8 +263,11 @@ def run_agent(message, session=None, memory=None):
                 f"Earlier, in conversation turn {best['turn']}, "
                 f"you asked: \"{best['text']}\"."
             )
+
         else:
-            answer = "I couldn't find that detail in our earlier conversation."
+            answer = (
+                "I couldn't find that detail in our earlier conversation."
+            )
 
     elif action == "check_delay_compensation":
         amount = observation["compensation_inr"]
@@ -214,7 +276,7 @@ def run_agent(message, session=None, memory=None):
         if amount:
             answer = (
                 f"Your order was {delay} minutes later than promised. "
-                f"Under policy P01, you are eligible for ₹{amount} "
+                f"Under policy P01, you are eligible for INR {amount} "
                 "in wallet credit. It is added automatically within 24 hours."
             )
         else:
@@ -245,14 +307,48 @@ def run_agent(message, session=None, memory=None):
     else:
         if not observation:
             answer = "No relevant policy was found for your question."
-        elif isinstance(observation, dict) and "error" in observation:
-            answer = observation["error"]
+
         else:
             best = observation[0]
-            answer = (
-                f"According to policy {best['policy_id']}: "
-                f"{best['text']}"
-            )
+            policy_id = best["policy_id"]
+
+            if policy_id == "P02":
+                if "upi" in lower:
+                    answer = (
+                        "UPI refunds generally take 2 to 3 business days "
+                        "after the refund is approved."
+                    )
+
+                elif "card" in lower:
+                    answer = (
+                        "Card refunds generally take 5 to 7 business days "
+                        "after the refund is approved."
+                    )
+
+                elif "wallet" in lower:
+                    answer = (
+                        "Wallet refunds are processed instantly after approval."
+                    )
+
+                else:
+                    answer = (
+                        "Approved refunds are returned to the original "
+                        "payment method. The processing time depends on "
+                        "the payment method."
+                    )
+
+            else:
+                policy_text = re.sub(
+                    r"^## P\d+ - [^\n]*\n?",
+                    "",
+                    best["text"]
+                ).strip()
+
+                answer = (
+                    f"According to policy {policy_id}: {policy_text}"
+                )
+
+    # ---------- FINALIZE ----------
 
     trace.append({
         "step": "Respond",
@@ -270,15 +366,19 @@ def run_agent(message, session=None, memory=None):
     }
 
 
+# ---------- MAIN TEST ----------
+
 if __name__ == "__main__":
 
     session = {}
     memory = Memory()
 
     test_messages = [
+        "Hi, how are you?",
         "My order ORD000266 was very late.",
         "Will I get any compensation for it?",
-        "What is the refund timeline for UPI?"
+        "What is the refund timeline for UPI?",
+        "What is my name?"
     ]
 
     for message in test_messages:
